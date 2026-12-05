@@ -9,6 +9,10 @@ tableau de bord de tes projets.
 
 Tout reste sur ton PC : le serveur n'écoute que sur `127.0.0.1`. Pensé pour **Windows**.
 
+![Thème Galaxie : le Cerveau au centre, les projets en constellations, le chemin de Claude en or](docs/images/theme-galaxie.png)
+
+*Images faites avec des projets fictifs.*
+
 ## Installation (5 minutes)
 
 Il faut : [Python 3](https://www.python.org/downloads/) (cocher « Add python.exe to PATH »),
@@ -63,9 +67,45 @@ Ton Cerveau est ailleurs ? `python serveur.py --cerveau C:\chemin\vers\Cerveau`.
 - **Paramètres** (roue) : 4 thèmes (Galaxie, État cérébral, Futuriste, Abysses), couleurs, tailles,
   éléments affichés, caméra. Les panneaux se déplacent en glissant une zone vide.
 - **Mini-lecteur** (contrôles média de Windows, par exemple Apple Music), s'il y a une lecture en cours.
-- **Micro** (panneau Voix) : dicter à Claude avec le mot d'éveil « Claude » (reconnaissance vocale d'Edge).
-  La lecture des réponses à voix haute demande un programme séparé `Jarvis`, placé à côté (non fourni) :
-  sans lui, cette partie reste simplement inactive.
+- **Voix** (panneau du haut) : dicter à Claude avec le mot d'éveil « Claude » (reconnaissance vocale d'Edge),
+  et entendre le récap de ses réponses grâce à **Jarvis** (voir plus bas).
+
+### Tableau de bord
+
+![Tableau de bord : chiffres clés et une carte par projet](docs/images/tableau-de-bord.png)
+
+### Thèmes
+
+| Galaxie | État cérébral |
+|---|---|
+| ![Galaxie](docs/images/theme-galaxie.png) | ![État cérébral](docs/images/theme-etat-cerebral.png) |
+| **Futuriste** | **Abysses** |
+| ![Futuriste](docs/images/theme-futuriste.png) | ![Abysses](docs/images/theme-abysses.png) |
+
+### Paramètres
+
+![Paramètres : thème, ambiances, couleurs, tailles, mouvement](docs/images/parametres.png)
+
+## Jarvis : Claude te parle (optionnel)
+
+Le dossier `jarvis/` fait lire à voix haute le récap de chaque réponse de Claude (voix neurale gratuite
+de Microsoft Edge). Il ne parle que quand le micro du visuel est allumé.
+
+1. Installe la voix : `python -m pip install --user edge-tts` (internet requis pour parler).
+2. Teste : `python jarvis/jarvis.py dis "Bonjour, je suis prêt."`
+3. Branche-le sur Claude Code : `python jarvis/jarvis.py installer` (hook `Stop` dans
+   `%USERPROFILE%\.claude\settings.json` ; `desinstaller` le retire).
+4. Pour qu'il lise un récap court plutôt que tout le message, ajoute à `%USERPROFILE%\.claude\CLAUDE.md` :
+
+   ```markdown
+   ## Voix
+   - Terminer le message final par une ligne `Voix : ...` : une ou deux phrases simples qui résument
+     la réponse, sans chemin, code ni tableau. Seule cette ligne est lue à voix haute.
+   ```
+
+Réglages (voix, vitesse, hauteur, volume) : bouton roue du panneau Voix. Ils sont gardés dans
+`jarvis/config.json` (hors Git). Le texte lu est envoyé au service de synthèse d'Edge (Microsoft) :
+n'active pas la voix si tes réponses contiennent des informations que tu ne veux pas faire sortir de ton PC.
 
 ## Bon à savoir
 
@@ -86,4 +126,5 @@ Ton Cerveau est ailleurs ? `python serveur.py --cerveau C:\chemin\vers\Cerveau`.
 | `page/index.html` | La page (carte, discussion, panneaux). |
 | `app.pyw`, `icone.ico` | Ouverture en app et raccourcis. |
 | `lancer.bat` | Lancement par double-clic. |
+| `jarvis/` | Lecture à voix haute des réponses (optionnel). |
 | `tests.py` | Tests des protections : `python tests.py`. |

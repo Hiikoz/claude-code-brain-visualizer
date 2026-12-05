@@ -528,14 +528,16 @@ def dossiers_proposes(carte):
     return res
 
 
-# ---------- Jarvis : voix de Claude (dossier Jarvis à côté de ce dossier) ----------
+# ---------- Jarvis : voix de Claude (dossier jarvis/ de ce dépôt, sinon Jarvis à côté) ----------
 
-JARVIS = Path(os.environ.get("JARVIS") or (ICI.parent / "Jarvis"))
+JARVIS = Path(os.environ.get("JARVIS") or (ICI / "jarvis" if (ICI / "jarvis" / "jarvis.py").exists() else ICI.parent / "Jarvis"))
 JARVIS_CLES = {"active": bool, "micro": bool,"voix": str, "vitesse": str, "hauteur": str, "volume": int}
 
 
 def jarvis_config():
     f = JARVIS / "config.json"
+    if not f.exists() and (JARVIS / "config.exemple.json").exists():  # premier lancement : réglages par défaut
+        f.write_bytes((JARVIS / "config.exemple.json").read_bytes())
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 
 
@@ -543,7 +545,7 @@ def jarvis_regler(d):
     """Change seulement les réglages connus de config.json de Jarvis."""
     conf = jarvis_config()
     if conf is None:
-        raise ValueError("Jarvis introuvable (dossier Jarvis à côté de Visuel-Cerveau).")
+        raise ValueError("Jarvis introuvable (dossier jarvis/ de ce dépôt).")
     for cle, type_ in JARVIS_CLES.items():
         if cle in d and isinstance(d[cle], type_) and not (type_ is int and isinstance(d[cle], bool)):
             if cle == "volume" and not 0 <= d[cle] <= 100:

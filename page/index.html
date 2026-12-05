@@ -2769,7 +2769,7 @@ function markdown(src) {
     if (q) vus = vus.filter(p => sans([p.id, p.nom, p.role, ...p.alertes, ...p.ouverts, ...p.ameliorations].join(' ')).includes(q));
     // en alerte d'abord, puis le commit le plus récent
     vus = [...vus].sort((a, b) => (b.alertes.length > 0) - (a.alertes.length > 0) || (b.commit || '').localeCompare(a.commit || ''));
-    h += vus.length ? `<div class="tb-grille">${vus.map(carte).join('')}</div>` : `<div class="tb-vide">${ps.length ? 'Aucun projet ne correspond.' : 'Aucun projet pour l'instant : dis à Claude « Ajoute le projet X au cerveau ».'}</div>`;
+    h += vus.length ? `<div class="tb-grille">${vus.map(carte).join('')}</div>` : `<div class="tb-vide">${ps.length ? 'Aucun projet ne correspond.' : "Aucun projet pour l'instant : dis à Claude « Ajoute le projet X au cerveau »."}</div>`;
     const pied = (titre, lignes) => `<div class="st-bloc"><h5><span>${titre}</span></h5>${lignes.map(l =>
       `<p class="${/alerte|aucune sauvegarde/i.test(l) ? 'alerte' : ''}">${enLigne(l)}</p>`).join('') || '<p>-</p>'}</div>`;
     h += `<div class="tb-pied">${pied('Sauvegardes (routine de nuit)', donnees.sauvegardes)}${pied('Cohérence du Cerveau', donnees.coherence)}</div>`;

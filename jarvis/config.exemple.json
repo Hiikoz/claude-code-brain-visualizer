@@ -1,0 +1,9 @@
+{
+  "active": true,
+  "voix": "fr-FR-HenriNeural",
+  "vitesse": "+9%",
+  "hauteur": "-13Hz",
+  "max_caracteres": 600,
+  "volume": 40,
+  "micro": false
+}
