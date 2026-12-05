@@ -653,8 +653,60 @@ def donnees_du_tableau(racine, texte):
                 m = re.match(r"^\*\*([\w-]+)\*\* : (.+)$", p)
                 if m and m.group(1) in par_id:
                     par_id[m.group(1)]["ouverts"].append(m.group(2))
+    try:
+        outil = charger_outil(racine)
+        depots = {p["id"]: p for p in outil.charger_projets()}
+    except Exception:  # Cerveau illisible : pas d'estimation, le reste du tableau s'affiche
+        outil, depots = None, {}
+    for p in projets:
+        clone = outil.trouver_clone(depots[p["id"]]) if outil and p["id"] in depots else None
+        p["tokens"] = economie_tokens(racine, p["id"], clone)
     trouver = lambda debut: next((v for k, v in sections.items() if k.startswith(debut)), [])
     return {"projets": projets, "sauvegardes": trouver("Sauvegardes"), "coherence": trouver("Cohérence")}
+
+
+# Estimation théorique des tokens économisés grâce aux cartes (affichée dans le tableau de bord).
+# Sans carte, une tâche commence par explorer le dépôt : arborescence, README, puis lecture de quelques
+# fichiers de code de taille médiane pour trouver le bon. Avec la carte : la fiche, puis directement le bon fichier (lu dans les deux cas).
+OCTETS_PAR_TOKEN = 4          # ordre de grandeur pour du code et du texte
+TOKENS_PAR_CHEMIN = 12        # une ligne de l'arborescence
+FICHIERS_EXPLORES = 5         # fichiers lus à tort avant de trouver le bon
+SORTIE_OU = 400               # sortie de `cerveau.py ou`
+DOSSIERS_IGNORES = {".git", "node_modules", "__pycache__", "dist", "build", ".venv", "venv", ".expo", ".next", "ios", "android"}
+EXT_CODE = {"py", "js", "mjs", "ts", "tsx", "jsx", "html", "css", "lua", "mq5", "mqh", "pine", "gs", "sql", "ps1", "bat", "sh", "json", "md"}
+
+
+def economie_tokens(racine, pid, clone):
+    """{par_tache, taches, total, sans, avec} : tokens d'exploration évités par tâche (estimation), multipliés par
+    le nombre de tâches du journal (lignes datées, hors « fiche créée »). None si le projet n'est pas cloné."""
+    if clone is None or not Path(clone).is_dir():
+        return None
+    nb, tailles, readme = 0, [], 0
+    for dossier, sous, fichiers in os.walk(clone):
+        sous[:] = [d for d in sous if d not in DOSSIERS_IGNORES]
+        for nom in fichiers:
+            nb += 1
+            ext = nom.rsplit(".", 1)[-1].lower() if "." in nom else ""
+            if ext not in EXT_CODE:
+                continue
+            try:
+                t = os.path.getsize(os.path.join(dossier, nom))
+            except OSError:
+                continue
+            if nom.lower() == "readme.md" and dossier == str(clone):
+                readme = t
+            elif ext not in ("json", "md"):  # fichier de code typique : médiane (les gros fichiers générés ne pèsent pas)
+                tailles.append(t)
+    tailles.sort()
+    moyen = tailles[len(tailles) // 2] if tailles else 0
+    sans = int(nb * TOKENS_PAR_CHEMIN + readme / OCTETS_PAR_TOKEN + FICHIERS_EXPLORES * moyen / OCTETS_PAR_TOKEN)
+    fiche = racine / "projets" / f"{pid}.md"
+    avec = int((fiche.stat().st_size if fiche.exists() else 0) / OCTETS_PAR_TOKEN + SORTIE_OU)
+    j = racine / "journal" / f"{pid}.md"
+    taches = sum(1 for l in (j.read_text(encoding="utf-8").splitlines() if j.exists() else [])
+                 if re.match(r"^- \d{4}-\d\d-\d\d : ", l.strip()) and "fiche créée" not in l)
+    par_tache = max(0, sans - avec)
+    return {"par_tache": par_tache, "taches": taches, "total": par_tache * taches, "sans": sans, "avec": avec}
 
 
 def alertes_du_tableau(texte):

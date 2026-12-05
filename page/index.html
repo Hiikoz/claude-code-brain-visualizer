@@ -140,6 +140,11 @@
   .tb-dates i { width: 6px; height: 6px; border-radius: 50%; background: rgba(var(--voile), .25); flex: none; }
   .tb-dates i.recent { background: var(--vert); box-shadow: 0 0 5px var(--vert); }
   .tb-dates i.mois { background: rgb(var(--or-rgb)); }
+  .tb-tokens { font-size: 10.5px; color: var(--doux); cursor: help; }
+  .tb-tokens b { color: rgb(var(--or-rgb)); font-weight: 650; }
+  .tb-tokens small { opacity: .75; }
+  .tb-kpis .st-kpi.tk { cursor: help; }
+  .tb-kpis .st-kpi.tk b { color: rgb(var(--or-rgb)); }
   .tb-alertes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
   .tb-alertes li { font-size: 11px; color: rgb(var(--alerte-rgb)); padding-left: 12px; position: relative; }
   .tb-alertes li::before { content: "!"; position: absolute; left: 2px; font-weight: 700; }
@@ -2726,6 +2731,10 @@ function markdown(src) {
   const jours = d => d ? Math.round((new Date(new Date().toDateString()) - new Date(d + 'T00:00')) / 864e5) : null;
   const age = n => n == null ? '?' : n <= 0 ? "aujourd'hui" : n === 1 ? 'hier' : `il y a ${n} j`;
   const teinte = n => n == null ? '' : n <= 7 ? 'recent' : n <= 30 ? 'mois' : '';
+  const tk = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(n);
+  const AIDE_TK = 'Estimation théorique. Sans carte, une tâche commence par explorer le dépôt : arborescence (12 tokens par fichier), '
+    + 'README, puis 5 fichiers de code de taille médiane lus pour trouver le bon. Avec la carte : la fiche et la sortie de « ou ». '
+    + 'Gain par tâche = sans - avec ; tâches = lignes datées du journal (hors « fiche créée ») ; 1 token ≈ 4 octets.';
 
   function carte(p) {
     const nc = jours(p.commit), nf = jours(p.fiche);
@@ -2737,6 +2746,7 @@ function markdown(src) {
       ${p.role ? `<p class="tb-role" title="${echap(p.role)}">${enLigne(p.role)}</p>` : ''}
       <div class="tb-dates"><span><i class="${teinte(nc)}"></i>Commit <b title="${echap(p.commit || '')}">${age(nc)}</b></span>
         <span><i class="${teinte(nf)}"></i>Fiche <b title="${echap(p.fiche || '')}">${age(nf)}</b></span></div>
+      ${p.tokens ? `<div class="tb-tokens" title="${echap(`${tk(p.tokens.sans)} tokens par tâche sans carte, ${tk(p.tokens.avec)} avec. ` + AIDE_TK)}">≈ <b>${tk(p.tokens.total)}</b> tokens économisés · ${tk(p.tokens.par_tache)} par tâche × ${p.tokens.taches}</div>` : ''}
       ${p.alertes.length ? `<ul class="tb-alertes">${p.alertes.map(a => `<li>${enLigne(a)}</li>`).join('')}</ul>` : ''}
       ${p.journal[0] ? `<p class="tb-journal"><small>${echap(p.journal[0].date)}</small>${enLigne(p.journal[0].texte)}</p>` : ''}
       ${liste('ouverts', 'Points ouverts', p.ouverts.map(o => `<li>${enLigne(o)}</li>`))}
@@ -2762,6 +2772,8 @@ function markdown(src) {
       ${kpi('En alerte', enAlerte.length, enAlerte.length ? enAlerte.map(p => p.id).join(', ') : 'tout est propre', enAlerte.length ? 'alerte' : 'ok')}
       ${kpi('Actifs 7 j', actifs.length, 'commit cette semaine')}
       ${kpi('Points ouverts', nbOuverts, `sur ${ps.filter(p => p.ouverts.length).length} projet(s)`)}
+      ${(() => { const avec = ps.filter(p => p.tokens), tot = avec.reduce((n, p) => n + p.tokens.total, 0), nt = avec.reduce((n, p) => n + p.tokens.taches, 0);
+        return `<div class="st-kpi tk" title="${echap(AIDE_TK)}"><span>Tokens économisés</span><b>≈ ${tk(tot)}</b><small>théorique, ${nt} tâches</small></div>`; })()}
       ${kpi('Sauvegarde', sauv ? age(jours(sauv[1])) : '?', alerteSauv ? 'à vérifier' : (sauv ? sauv[1] : 'aucune'), alerteSauv || !sauv ? 'alerte' : 'ok')}
     </div>`;
     const q = sans($('tb-cherche').value.trim());

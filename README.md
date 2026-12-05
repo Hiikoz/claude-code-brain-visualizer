@@ -61,7 +61,7 @@ Ton Cerveau est ailleurs ? `python serveur.py --cerveau C:\chemin\vers\Cerveau`.
 - **Discussion** (bouton Claude) : nouvelle session ou reprise, autorisations, questions, pièces jointes,
   images. Les connecteurs sont coupés au démarrage ; Claude demande celui qu'il lui faut.
 - **Tableau de bord** (barre du bas) : chiffres clés, une carte par projet (âge du dernier commit,
-  alertes, journal, points ouverts, améliorations), filtres et recherche. Fenêtre déplaçable par son
+  alertes, journal, points ouverts, améliorations, **tokens économisés**), filtres et recherche. Fenêtre déplaçable par son
   en-tête, étirable par le coin bas droit, réductible.
 - **Jauges** (en bas à gauche) : consommation du forfait Claude (5 h et semaine).
 - **Paramètres** (roue) : 4 thèmes (Galaxie, État cérébral, Futuriste, Abysses), couleurs, tailles,
@@ -73,6 +73,12 @@ Ton Cerveau est ailleurs ? `python serveur.py --cerveau C:\chemin\vers\Cerveau`.
 ### Tableau de bord
 
 ![Tableau de bord : chiffres clés et une carte par projet](docs/images/tableau-de-bord.png)
+
+**Tokens économisés (estimation théorique)** : sans carte, une tâche commence par explorer le dépôt
+(arborescence à 12 tokens par fichier, README, puis 5 fichiers de code de taille médiane lus pour trouver
+le bon). Avec le Cerveau, Claude lit la fiche du projet puis va droit au bon fichier. Gain par tâche =
+exploration évitée moins la fiche ; nombre de tâches = lignes datées du journal du projet ; 1 token ≈ 4 octets.
+C'est un ordre de grandeur, pas une mesure : survoler le chiffre affiche le détail.
 
 ### Thèmes
 
